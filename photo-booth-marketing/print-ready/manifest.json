@@ -1,0 +1,109 @@
+{
+  "count": 7,
+  "photos": [
+    {
+      "name": "01-gold-frame-touch-to-start",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "/workspace/photo-booth-marketing/print-ready/01-gold-frame-touch-to-start-print.jpg",
+      "png": "/workspace/photo-booth-marketing/print-ready/01-gold-frame-touch-to-start-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/01-gold-frame-touch-to-start-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/01-gold-frame-touch-to-start-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ]
+    },
+    {
+      "name": "02-purple-vip-red-carpet",
+      "width": 3066,
+      "height": 3600,
+      "megapixels": 11.04,
+      "jpg": "/workspace/photo-booth-marketing/print-ready/02-purple-vip-red-carpet-print.jpg",
+      "png": "/workspace/photo-booth-marketing/print-ready/02-purple-vip-red-carpet-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/02-purple-vip-red-carpet-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/02-purple-vip-red-carpet-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.22,
+        12.0
+      ]
+    },
+    {
+      "name": "03-wedding-sophia-brenden",
+      "width": 2704,
+      "height": 3600,
+      "megapixels": 9.73,
+      "jpg": "/workspace/photo-booth-marketing/print-ready/03-wedding-sophia-brenden-print.jpg",
+      "png": "/workspace/photo-booth-marketing/print-ready/03-wedding-sophia-brenden-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/03-wedding-sophia-brenden-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/03-wedding-sophia-brenden-preview.jpg",
+      "print_at_300dpi_inches": [
+        9.01,
+        12.0
+      ]
+    },
+    {
+      "name": "04-gold-frame-outdoor-vip",
+      "width": 2880,
+      "height": 3600,
+      "megapixels": 10.37,
+      "jpg": "/workspace/photo-booth-marketing/print-ready/04-gold-frame-outdoor-vip-print.jpg",
+      "png": "/workspace/photo-booth-marketing/print-ready/04-gold-frame-outdoor-vip-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/04-gold-frame-outdoor-vip-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/04-gold-frame-outdoor-vip-preview.jpg",
+      "print_at_300dpi_inches": [
+        9.6,
+        12.0
+      ]
+    },
+    {
+      "name": "05-gold-frame-last-chance-hot",
+      "width": 3232,
+      "height": 3600,
+      "megapixels": 11.64,
+      "jpg": "/workspace/photo-booth-marketing/print-ready/05-gold-frame-last-chance-hot-print.jpg",
+      "png": "/workspace/photo-booth-marketing/print-ready/05-gold-frame-last-chance-hot-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/05-gold-frame-last-chance-hot-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/05-gold-frame-last-chance-hot-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.77,
+        12.0
+      ]
+    },
+    {
+      "name": "06-silver-frame-smile-to-start",
+      "width": 3600,
+      "height": 3396,
+      "megapixels": 12.23,
+      "jpg": "/workspace/photo-booth-marketing/print-ready/06-silver-frame-smile-to-start-print.jpg",
+      "png": "/workspace/photo-booth-marketing/print-ready/06-silver-frame-smile-to-start-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/06-silver-frame-smile-to-start-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/06-silver-frame-smile-to-start-preview.jpg",
+      "print_at_300dpi_inches": [
+        12.0,
+        11.32
+      ]
+    },
+    {
+      "name": "07-gold-frame-geometric-backdrop",
+      "width": 2391,
+      "height": 3600,
+      "megapixels": 8.61,
+      "jpg": "/workspace/photo-booth-marketing/print-ready/07-gold-frame-geometric-backdrop-print.jpg",
+      "png": "/workspace/photo-booth-marketing/print-ready/07-gold-frame-geometric-backdrop-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/07-gold-frame-geometric-backdrop-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/07-gold-frame-geometric-backdrop-preview.jpg",
+      "print_at_300dpi_inches": [
+        7.97,
+        12.0
+      ]
+    }
+  ],
+  "notes": [
+    "4x Real-ESRGAN (realesrgan-x4plus) upscale",
+    "Denoise + CLAHE contrast + white balance",
+    "Dual-pass unsharp mask for focus recovery",
+    "Saved JPEG (q95, 4:4:4) and PNG at 300 DPI metadata"
+  ]
+}
