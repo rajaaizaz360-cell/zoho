@@ -1,18 +1,47 @@
 # Mirror Photo Booth — Print-Ready Marketing Photos
 
-Enhanced versions of the Melbourne Interactive Entertainment mirror photobooth marketing gallery (from [djbandmelbourne.com.au/mirror-photobooth](https://djbandmelbourne.com.au/mirror-photobooth/)).
+## Ongoing workflow (per photo)
 
-## What changed
+For every new batch, each photo is handled **individually** — not with one shared preset.
 
-Each photo was processed **separately** for print:
+1. **Inspect** the photo visually and with metrics (blur, noise, exposure, resolution, color cast)
+2. **Write a tailored plan** for that photo only (what to fix + why)
+3. **Confirm** the per-image plan before processing (when you ask)
+4. **Upscale + enhance** using that photo’s recipe
+5. **Export** separate print-ready JPEG + PNG @ 300 DPI
 
-1. **4× AI upscale** — Real-ESRGAN `realesrgan-x4plus` (detail recovery / deblur)
-2. **Denoise** — mild NL-means to reduce WhatsApp/JPEG grain
-3. **Color & contrast** — white balance + CLAHE + vibrance for a premium look
-4. **Focus recovery** — dual-pass unsharp mask
-5. **Print metadata** — 300 DPI tagged JPEG (q95, 4:4:4) and PNG
+### Typical per-image decisions
+| Finding | Treatment |
+|---------|-----------|
+| Soft / blurry | Stronger dual-pass sharpen |
+| Heavy WhatsApp/JPEG grain | Stronger denoise |
+| Already sharp & clean | Light polish only |
+| Tiny source | 4× AI upscale |
+| Larger source | 2× AI upscale |
+| Warm/cool cast | Stronger white-balance |
+| Dark / crushed shadows | Lift + local contrast |
+| Blown highlights | Pull brightness, gentler contrast |
 
-## Deliverables
+### Commands
+```bash
+# 1) Drop new originals into incoming/
+mkdir -p photo-booth-marketing/incoming
+
+# 2) Analyse each photo and print a tailored plan
+python3 photo-booth-marketing/enhance_print_ready.py plan \
+  --source photo-booth-marketing/incoming
+
+# 3) After AI upscale into /tmp/booth-upscaled, apply tailored recipes
+python3 photo-booth-marketing/enhance_print_ready.py enhance
+```
+
+Analysis reports land in `photo-booth-marketing/analysis/`.
+
+---
+
+## Batch 1 deliverables (already processed)
+
+Enhanced Melbourne Interactive Entertainment mirror photobooth gallery photos.
 
 | # | File | Print size @ 300 DPI |
 |---|------|----------------------|
@@ -24,8 +53,6 @@ Each photo was processed **separately** for print:
 | 06 | `06-silver-frame-smile-to-start-print.jpg` | ~12.0 × 11.3 in |
 | 07 | `07-gold-frame-geometric-backdrop-print.jpg` | ~8.0 × 12.0 in |
 
-- **JPEG** — best for web / most print labs  
-- **PNG** — lossless master for further editing  
-- **Originals** — in `originals/` for reference  
-
-Re-run enhancement: `python3 photo-booth-marketing/enhance_print_ready.py` (expects upscaled PNGs in `/tmp/booth-upscaled`).
+- **JPEG** — web / most print labs  
+- **PNG** — lossless master  
+- **Originals** — `originals/`

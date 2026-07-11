@@ -1,37 +1,239 @@
 #!/usr/bin/env python3
-"""Enhance upscaled mirror booth marketing photos for print-ready delivery."""
+"""Per-image analysis + tailored print-ready enhancement for photobooth marketing photos.
+
+Workflow (ongoing):
+1. Analyse each source photo independently (blur, noise, exposure, size, cast).
+2. Build a tailored recipe for that photo only.
+3. Upscale + enhance with those settings.
+4. Export print-ready JPEG/PNG and write a per-image report.
+"""
 
 from __future__ import annotations
 
+import argparse
 import json
+import math
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter
 
-UPSCALED = Path("/tmp/booth-upscaled")
-OUT_DIR = Path("/workspace/photo-booth-marketing/print-ready")
+DEFAULT_SOURCE = Path("/workspace/photo-booth-marketing/incoming")
+DEFAULT_UPSCALED = Path("/tmp/booth-upscaled")
+DEFAULT_OUT = Path("/workspace/photo-booth-marketing/print-ready")
+DEFAULT_REPORTS = Path("/workspace/photo-booth-marketing/analysis")
 ARTIFACTS = Path("/opt/cursor/artifacts/mirror-booth-print-ready")
 PREVIEWS = Path("/opt/cursor/artifacts/mirror-booth-previews")
 
-# Target ~300 DPI for common print sizes:
-# A4 portrait ~2480x3508, A3 ~3508x4961, 8x10 ~2400x3000
-# We keep native 4x upscale when already large enough, else ensure min long edge.
 MIN_LONG_EDGE = 3600
 JPEG_QUALITY = 95
 
 
-def unsharp_mask(img: Image.Image, radius: float = 1.6, percent: int = 140, threshold: int = 2) -> Image.Image:
+@dataclass
+class ImageStats:
+    path: str
+    width: int
+    height: int
+    megapixels: float
+    blur_score: float  # Laplacian variance; lower = softer
+    noise_score: float  # higher = noisier
+    mean_luma: float
+    highlight_pct: float
+    shadow_pct: float
+    color_cast: str  # warm / cool / neutral
+    issues: list[str]
+
+
+@dataclass
+class Recipe:
+    name: str
+    upscale: int
+    denoise_h: int
+    wb_strength: float
+    clahe_clip: float
+    contrast: float
+    color: float
+    brightness: float
+    sharp_radius_1: float
+    sharp_percent_1: int
+    sharp_radius_2: float
+    sharp_percent_2: int
+    rationale: list[str]
+
+
+def laplacian_variance(gray: np.ndarray) -> float:
+    return float(cv2.Laplacian(gray, cv2.CV_64F).var())
+
+
+def noise_estimate(gray: np.ndarray) -> float:
+    # High-frequency residual magnitude as a simple noise proxy
+    blur = cv2.GaussianBlur(gray, (3, 3), 0)
+    residual = gray.astype(np.float32) - blur.astype(np.float32)
+    return float(np.std(residual))
+
+
+def analyze_image(path: Path) -> ImageStats:
+    bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise RuntimeError(f"Failed to read {path}")
+
+    h, w = bgr.shape[:2]
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    blur = laplacian_variance(gray)
+    noise = noise_estimate(gray)
+    mean_luma = float(np.mean(gray))
+    highlight_pct = float((gray >= 245).mean() * 100)
+    shadow_pct = float((gray <= 20).mean() * 100)
+
+    b, g, r = cv2.split(bgr.astype(np.float32))
+    avg_r, avg_g, avg_b = float(r.mean()), float(g.mean()), float(b.mean())
+    if avg_r - avg_b > 12:
+        cast = "warm"
+    elif avg_b - avg_r > 12:
+        cast = "cool"
+    else:
+        cast = "neutral"
+
+    issues: list[str] = []
+    long_edge = max(w, h)
+    if long_edge < 1200:
+        issues.append("low_resolution")
+    if blur < 80:
+        issues.append("soft_focus_or_blur")
+    elif blur < 160:
+        issues.append("mild_softness")
+    if noise > 8:
+        issues.append("visible_noise_or_compression")
+    if mean_luma < 70:
+        issues.append("underexposed")
+    elif mean_luma > 185:
+        issues.append("overexposed")
+    if highlight_pct > 4:
+        issues.append("blown_highlights")
+    if shadow_pct > 12:
+        issues.append("crushed_shadows")
+    if cast != "neutral":
+        issues.append(f"{cast}_color_cast")
+
+    return ImageStats(
+        path=str(path),
+        width=w,
+        height=h,
+        megapixels=round(w * h / 1_000_000, 2),
+        blur_score=round(blur, 1),
+        noise_score=round(noise, 2),
+        mean_luma=round(mean_luma, 1),
+        highlight_pct=round(highlight_pct, 2),
+        shadow_pct=round(shadow_pct, 2),
+        color_cast=cast,
+        issues=issues,
+    )
+
+
+def build_recipe(stats: ImageStats) -> Recipe:
+    """Tailor processing to this photo only — not a one-size-fits-all preset."""
+    rationale: list[str] = []
+
+    long_edge = max(stats.width, stats.height)
+    if long_edge < 700:
+        upscale = 4
+        rationale.append("Very small source → 4× AI upscale")
+    elif long_edge < 1400:
+        upscale = 4
+        rationale.append("Small/medium source → 4× AI upscale")
+    elif long_edge < 2400:
+        upscale = 2
+        rationale.append("Already decent size → 2× AI upscale")
+    else:
+        upscale = 2
+        rationale.append("Large source → 2× AI upscale to protect natural detail")
+
+    # Denoise: stronger only when noise/compression is high
+    if stats.noise_score > 12 or "visible_noise_or_compression" in stats.issues:
+        denoise_h = 6
+        rationale.append("High noise/compression → stronger denoise")
+    elif stats.noise_score > 8:
+        denoise_h = 4
+        rationale.append("Moderate noise → medium denoise")
+    else:
+        denoise_h = 2
+        rationale.append("Clean enough → light denoise only")
+
+    # Softness drives sharpening
+    if "soft_focus_or_blur" in stats.issues:
+        sharp_r1, sharp_p1 = 1.8, 185
+        sharp_r2, sharp_p2 = 0.7, 110
+        rationale.append("Soft/blurry → aggressive dual-pass sharpen")
+    elif "mild_softness" in stats.issues:
+        sharp_r1, sharp_p1 = 1.5, 160
+        sharp_r2, sharp_p2 = 0.6, 95
+        rationale.append("Mild softness → medium sharpen")
+    else:
+        sharp_r1, sharp_p1 = 1.2, 130
+        sharp_r2, sharp_p2 = 0.5, 70
+        rationale.append("Already fairly sharp → light polish sharpen")
+
+    # Exposure / contrast
+    clahe = 1.6
+    contrast = 1.08
+    brightness = 1.03
+    if "underexposed" in stats.issues or "crushed_shadows" in stats.issues:
+        clahe = 2.1
+        brightness = 1.08
+        contrast = 1.12
+        rationale.append("Dark image → lift shadows + stronger local contrast")
+    if "overexposed" in stats.issues or "blown_highlights" in stats.issues:
+        clahe = 1.3
+        brightness = 0.97
+        contrast = 1.05
+        rationale.append("Bright/blown → pull highlights, gentler CLAHE")
+
+    # Color
+    color = 1.12
+    wb = 0.28
+    if stats.color_cast == "warm":
+        wb = 0.38
+        color = 1.08
+        rationale.append("Warm cast → stronger white-balance correction")
+    elif stats.color_cast == "cool":
+        wb = 0.38
+        color = 1.10
+        rationale.append("Cool cast → stronger white-balance correction")
+    else:
+        rationale.append("Neutral cast → mild vibrance only")
+
+    rationale.append("Export JPEG+PNG @ 300 DPI for print")
+
+    return Recipe(
+        name=Path(stats.path).stem,
+        upscale=upscale,
+        denoise_h=denoise_h,
+        wb_strength=wb,
+        clahe_clip=clahe,
+        contrast=contrast,
+        color=color,
+        brightness=brightness,
+        sharp_radius_1=sharp_r1,
+        sharp_percent_1=sharp_p1,
+        sharp_radius_2=sharp_r2,
+        sharp_percent_2=sharp_p2,
+        rationale=rationale,
+    )
+
+
+def unsharp_mask(img: Image.Image, radius: float, percent: int, threshold: int = 2) -> Image.Image:
     return img.filter(ImageFilter.UnsharpMask(radius=radius, percent=percent, threshold=threshold))
 
 
-def denoise_light(bgr: np.ndarray) -> np.ndarray:
-    # Mild denoise to reduce WhatsApp compression grain without smearing detail
-    return cv2.fastNlMeansDenoisingColored(bgr, None, 3, 3, 7, 21)
+def denoise(bgr: np.ndarray, h: int) -> np.ndarray:
+    if h <= 0:
+        return bgr
+    return cv2.fastNlMeansDenoisingColored(bgr, None, h, h, 7, 21)
 
 
-def dehaze_contrast(bgr: np.ndarray, clip: float = 1.8) -> np.ndarray:
+def dehaze_contrast(bgr: np.ndarray, clip: float) -> np.ndarray:
     lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)
     l, a, b = cv2.split(lab)
     clahe = cv2.createCLAHE(clipLimit=clip, tileGridSize=(8, 8))
@@ -39,14 +241,13 @@ def dehaze_contrast(bgr: np.ndarray, clip: float = 1.8) -> np.ndarray:
     return cv2.cvtColor(cv2.merge([l2, a, b]), cv2.COLOR_LAB2BGR)
 
 
-def auto_white_balance(bgr: np.ndarray, strength: float = 0.35) -> np.ndarray:
+def auto_white_balance(bgr: np.ndarray, strength: float) -> np.ndarray:
     result = bgr.astype(np.float32)
     avg = result.reshape(-1, 3).mean(axis=0)
     gray = avg.mean()
     scale = gray / (avg + 1e-6)
     scale = 1.0 + (scale - 1.0) * strength
-    balanced = result * scale
-    return np.clip(balanced, 0, 255).astype(np.uint8)
+    return np.clip(result * scale, 0, 255).astype(np.uint8)
 
 
 def ensure_min_size(img: Image.Image, min_long: int = MIN_LONG_EDGE) -> Image.Image:
@@ -55,42 +256,37 @@ def ensure_min_size(img: Image.Image, min_long: int = MIN_LONG_EDGE) -> Image.Im
     if long_edge >= min_long:
         return img
     scale = min_long / long_edge
-    nw, nh = int(round(w * scale)), int(round(h * scale))
-    return img.resize((nw, nh), Image.Resampling.LANCZOS)
+    return img.resize((int(round(w * scale)), int(round(h * scale))), Image.Resampling.LANCZOS)
 
 
-def polish(path: Path) -> dict:
+def polish(path: Path, recipe: Recipe, out_dir: Path, reports_dir: Path) -> dict:
     bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if bgr is None:
         raise RuntimeError(f"Failed to read {path}")
 
-    bgr = denoise_light(bgr)
-    bgr = auto_white_balance(bgr, strength=0.28)
-    bgr = dehaze_contrast(bgr, clip=1.6)
+    bgr = denoise(bgr, recipe.denoise_h)
+    bgr = auto_white_balance(bgr, strength=recipe.wb_strength)
+    bgr = dehaze_contrast(bgr, clip=recipe.clahe_clip)
 
-    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-    img = Image.fromarray(rgb)
-
-    # Mild clarity / presence
-    img = ImageEnhance.Contrast(img).enhance(1.08)
-    img = ImageEnhance.Color(img).enhance(1.12)
-    img = ImageEnhance.Brightness(img).enhance(1.03)
-    img = unsharp_mask(img, radius=1.4, percent=155, threshold=2)
-    img = unsharp_mask(img, radius=0.6, percent=90, threshold=1)
-
+    img = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+    img = ImageEnhance.Contrast(img).enhance(recipe.contrast)
+    img = ImageEnhance.Color(img).enhance(recipe.color)
+    img = ImageEnhance.Brightness(img).enhance(recipe.brightness)
+    img = unsharp_mask(img, recipe.sharp_radius_1, recipe.sharp_percent_1)
+    img = unsharp_mask(img, recipe.sharp_radius_2, recipe.sharp_percent_2)
     img = ensure_min_size(img)
 
-    stem = path.stem
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     PREVIEWS.mkdir(parents=True, exist_ok=True)
+    reports_dir.mkdir(parents=True, exist_ok=True)
 
-    jpg_path = OUT_DIR / f"{stem}-print.jpg"
-    png_path = OUT_DIR / f"{stem}-print.png"
+    stem = recipe.name
+    jpg_path = out_dir / f"{stem}-print.jpg"
+    png_path = out_dir / f"{stem}-print.png"
     art_jpg = ARTIFACTS / f"{stem}-print.jpg"
     preview = PREVIEWS / f"{stem}-preview.jpg"
 
-    # Embed 300 DPI for print workflows
     img.save(jpg_path, "JPEG", quality=JPEG_QUALITY, optimize=True, dpi=(300, 300), subsampling=0)
     img.save(png_path, "PNG", dpi=(300, 300))
     img.save(art_jpg, "JPEG", quality=JPEG_QUALITY, optimize=True, dpi=(300, 300), subsampling=0)
@@ -110,34 +306,94 @@ def polish(path: Path) -> dict:
         "artifact": str(art_jpg),
         "preview": str(preview),
         "print_at_300dpi_inches": [round(w / 300, 2), round(h / 300, 2)],
+        "recipe": asdict(recipe),
     }
 
 
-def main() -> None:
+def plan_only(source_dir: Path, reports_dir: Path) -> list[dict]:
+    plans = []
+    paths = sorted(
+        [
+            *source_dir.glob("*.jpg"),
+            *source_dir.glob("*.jpeg"),
+            *source_dir.glob("*.png"),
+            *source_dir.glob("*.webp"),
+        ]
+    )
+    if not paths:
+        raise SystemExit(f"No images found in {source_dir}")
+
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    for path in paths:
+        stats = analyze_image(path)
+        recipe = build_recipe(stats)
+        plan = {"stats": asdict(stats), "recipe": asdict(recipe)}
+        report_path = reports_dir / f"{path.stem}-analysis.json"
+        report_path.write_text(json.dumps(plan, indent=2))
+        plans.append(plan)
+        print(f"\n=== {path.name} ===")
+        print(f"Size: {stats.width}x{stats.height} ({stats.megapixels} MP)")
+        print(f"Issues: {', '.join(stats.issues) if stats.issues else 'none detected'}")
+        print("Plan:")
+        for line in recipe.rationale:
+            print(f"  - {line}")
+    (reports_dir / "batch-plan.json").write_text(json.dumps(plans, indent=2))
+    print(f"\nWrote plans to {reports_dir}")
+    return plans
+
+
+def enhance_from_upscaled(upscaled_dir: Path, reports_dir: Path, out_dir: Path) -> None:
     results = []
-    for path in sorted(UPSCALED.glob("*.png")):
-        print(f"Enhancing {path.name}...")
-        meta = polish(path)
+    plans = {}
+    batch_plan = reports_dir / "batch-plan.json"
+    if batch_plan.exists():
+        for item in json.loads(batch_plan.read_text()):
+            plans[item["recipe"]["name"]] = Recipe(**item["recipe"])
+
+    for path in sorted(upscaled_dir.glob("*.png")):
+        recipe = plans.get(path.stem)
+        if recipe is None:
+            # Analyse the upscaled file if no prior plan (still per-image)
+            stats = analyze_image(path)
+            recipe = build_recipe(stats)
+            # Keep upscale metadata informational only at polish stage
+        print(f"Enhancing {path.name} with tailored recipe...")
+        meta = polish(path, recipe, out_dir, reports_dir)
         print(
             f"  -> {meta['width']}x{meta['height']} "
-            f"({meta['megapixels']} MP) ~{meta['print_at_300dpi_inches'][0]}x{meta['print_at_300dpi_inches'][1]} in @300dpi"
+            f"~{meta['print_at_300dpi_inches'][0]}x{meta['print_at_300dpi_inches'][1]} in @300dpi"
         )
         results.append(meta)
 
     summary = {
         "count": len(results),
+        "mode": "per_image_tailored",
         "photos": results,
-        "notes": [
-            "4x Real-ESRGAN (realesrgan-x4plus) upscale",
-            "Denoise + CLAHE contrast + white balance",
-            "Dual-pass unsharp mask for focus recovery",
-            "Saved JPEG (q95, 4:4:4) and PNG at 300 DPI metadata",
-        ],
     }
-    summary_path = OUT_DIR / "manifest.json"
-    summary_path.write_text(json.dumps(summary, indent=2))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "manifest.json").write_text(json.dumps(summary, indent=2))
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
     (ARTIFACTS / "manifest.json").write_text(json.dumps(summary, indent=2))
-    print(f"Wrote {summary_path}")
+    print(f"Wrote {out_dir / 'manifest.json'}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Per-image photobooth print enhancement")
+    parser.add_argument(
+        "mode",
+        choices=["plan", "enhance"],
+        help="plan = analyse each photo and write tailored recipes; enhance = apply recipes to upscaled PNGs",
+    )
+    parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+    parser.add_argument("--upscaled", type=Path, default=DEFAULT_UPSCALED)
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--reports", type=Path, default=DEFAULT_REPORTS)
+    args = parser.parse_args()
+
+    if args.mode == "plan":
+        plan_only(args.source, args.reports)
+    else:
+        enhance_from_upscaled(args.upscaled, args.reports, args.out)
 
 
 if __name__ == "__main__":
