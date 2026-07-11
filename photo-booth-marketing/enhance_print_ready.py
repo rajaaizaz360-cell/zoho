@@ -6,6 +6,11 @@ Workflow (ongoing):
 2. Build a tailored recipe for that photo only.
 3. Upscale + enhance with those settings.
 4. Export print-ready JPEG/PNG and write a per-image report.
+
+Hard rule — originality first:
+- Never invent, replace, or redesign objects (printers, props, people, branding, UI text).
+- Prefer fidelity-preserving upscale (Lanczos / RealESRNet) over generative models that hallucinate.
+- Quality fixes only: resolution, blur, noise, exposure, color.
 """
 
 from __future__ import annotations
@@ -50,6 +55,7 @@ class ImageStats:
 class Recipe:
     name: str
     upscale: int
+    upscale_mode: str  # "faithful" (Lanczos) | "realesrgan" (AI, may invent detail)
     denoise_h: int
     wb_strength: float
     clahe_clip: float

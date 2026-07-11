@@ -83,7 +83,8 @@
       "print_at_300dpi_inches": [
         12.0,
         11.32
-      ]
+      ],
+      "note": "Reprocessed with fidelity-first Lanczos to preserve original printer"
     },
     {
       "name": "07-gold-frame-geometric-backdrop",
@@ -101,9 +102,9 @@
     }
   ],
   "notes": [
-    "4x Real-ESRGAN (realesrgan-x4plus) upscale",
-    "Denoise + CLAHE contrast + white balance",
-    "Dual-pass unsharp mask for focus recovery",
-    "Saved JPEG (q95, 4:4:4) and PNG at 300 DPI metadata"
-  ]
+    "ORIGINALITY FIRST: no invented/replaced objects",
+    "Photo 06 reprocessed with faithful Lanczos after Real-ESRGAN altered the printer",
+    "Default upscale mode is now faithful Lanczos"
+  ],
+  "mode": "per_image_tailored_originality_first"
 }

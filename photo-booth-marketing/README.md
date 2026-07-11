@@ -4,10 +4,12 @@
 
 For every new batch, each photo is handled **individually** — not with one shared preset.
 
+**Hard rule: originality first.** Never invent, replace, or redesign objects (printers, props, people, branding, on-screen text). Quality fixes only.
+
 1. **Inspect** the photo visually and with metrics (blur, noise, exposure, resolution, color cast)
 2. **Write a tailored plan** for that photo only (what to fix + why)
 3. **Confirm** the per-image plan before processing (when you ask)
-4. **Upscale + enhance** using that photo’s recipe
+4. **Upscale + enhance** using that photo’s recipe (default: faithful Lanczos — no content invention)
 5. **Export** separate print-ready JPEG + PNG @ 300 DPI
 
 ### Typical per-image decisions
@@ -16,8 +18,8 @@ For every new batch, each photo is handled **individually** — not with one sha
 | Soft / blurry | Stronger dual-pass sharpen |
 | Heavy WhatsApp/JPEG grain | Stronger denoise |
 | Already sharp & clean | Light polish only |
-| Tiny source | 4× AI upscale |
-| Larger source | 2× AI upscale |
+| Tiny source | 4× faithful Lanczos upscale |
+| Larger source | 2× faithful Lanczos upscale |
 | Warm/cool cast | Stronger white-balance |
 | Dark / crushed shadows | Lift + local contrast |
 | Blown highlights | Pull brightness, gentler contrast |
