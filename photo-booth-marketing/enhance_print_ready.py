@@ -18,6 +18,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
+import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -31,6 +33,10 @@ DEFAULT_OUT = Path("/workspace/photo-booth-marketing/print-ready")
 DEFAULT_REPORTS = Path("/workspace/photo-booth-marketing/analysis")
 ARTIFACTS = Path("/opt/cursor/artifacts/mirror-booth-print-ready")
 PREVIEWS = Path("/opt/cursor/artifacts/mirror-booth-previews")
+REALESRGAN_BIN = Path("/tmp/realesrgan/realesrgan-ncnn-vulkan")
+REALESRGAN_MODELS = Path("/tmp/realesrgan/models")
+# Photos where faithful-only upscale is required (equipment fidelity critical).
+FAITHFUL_ONLY_STEMS: set[str] = set()
 
 MIN_LONG_EDGE = 3600
 JPEG_QUALITY = 95
@@ -68,7 +74,10 @@ class Recipe:
     sharp_percent_2: int
     sharp_radius_3: float
     sharp_percent_3: int
+    sharp_radius_4: float
+    sharp_percent_4: int
     cv_sharpen_amount: float  # multi-scale BGR unsharp strength
+    lab_sharpen_amount: float  # L-channel edge boost (no colour halos)
     rationale: list[str]
 
 
@@ -148,62 +157,48 @@ def build_recipe(stats: ImageStats) -> Recipe:
     ]
 
     long_edge = max(stats.width, stats.height)
-    # Default to faithful Lanczos so equipment (e.g. printers) is never redesigned.
-    # Generative AI upscalers can invent/alter objects on small WhatsApp sources.
-    upscale_mode = "faithful"
-    if long_edge < 700:
-        upscale = 4
-        rationale.append("Very small source → 4× faithful Lanczos upscale (no content invention)")
-    elif long_edge < 1400:
-        upscale = 4
-        rationale.append("Small/medium source → 4× faithful Lanczos upscale")
-    elif long_edge < 2400:
-        upscale = 2
-        rationale.append("Decent size → 2× faithful Lanczos upscale")
+    stem = Path(stats.path).stem
+    if stem in FAITHFUL_ONLY_STEMS or not REALESRGAN_BIN.exists():
+        upscale_mode = "faithful"
+        if long_edge < 700:
+            upscale = 4
+            rationale.append("Very small source → 4× faithful Lanczos upscale")
+        elif long_edge < 1400:
+            upscale = 4
+            rationale.append("Small/medium source → 4× faithful Lanczos upscale")
+        elif long_edge < 2400:
+            upscale = 2
+            rationale.append("Decent size → 2× faithful Lanczos upscale")
+        else:
+            upscale = 2
+            rationale.append("Large source → 2× faithful Lanczos upscale")
     else:
-        upscale = 2
-        rationale.append("Large source → 2× faithful Lanczos upscale")
+        upscale_mode = "realesrgan"
+        upscale = 4 if long_edge < 1200 else 2
+        rationale.append(
+            f"Real-ESRGAN x{upscale} upscale — recovers lost detail from soft/blurry sources"
+        )
 
-    # Denoise: lighter when sharpening hard — heavy NLM softens edges before sharpen.
-    if stats.noise_score > 12 or "visible_noise_or_compression" in stats.issues:
-        denoise_h = 3
-        rationale.append("Noisy source → edge-preserving denoise (bilateral blend, keeps focus)")
-    elif stats.noise_score > 8:
-        denoise_h = 2
-        rationale.append("Moderate noise → light edge-preserving denoise")
+    denoise_h = 0
+    rationale.append("Zero denoise — preserve AI-recovered edge detail")
+
+    if upscale_mode == "realesrgan":
+        # Light polish after Real-ESRGAN (already sharp); avoid crunchy over-sharpen.
+        sharp_r1, sharp_p1 = 1.5, 165
+        sharp_r2, sharp_p2 = 0.65, 105
+        sharp_r3, sharp_p3 = 0.3, 70
+        sharp_r4, sharp_p4 = 0.15, 45
+        cv_amount = 0.5
+        lab_amount = 0.4
+        rationale.append("Post-AI polish sharpen — crisp without grain amplification")
     else:
-        denoise_h = 1
-        rationale.append("Clean enough → minimal denoise to protect sharpness")
-
-    # Focus-first sharpening — marketing photos must read crisp at print size.
-    # Laplacian on small JPEGs is unreliable (compression fakes "sharp"), so also
-    # key off resolution and visible softness issues.
-    needs_max_focus = (
-        "soft_focus_or_blur" in stats.issues
-        or "mild_softness" in stats.issues
-        or "low_resolution" in stats.issues
-        or stats.blur_score < 500
-    )
-    needs_strong_focus = needs_max_focus or stats.megapixels < 1.5 or stats.blur_score < 1200
-
-    if needs_max_focus:
-        sharp_r1, sharp_p1 = 2.0, 240
-        sharp_r2, sharp_p2 = 0.9, 165
-        sharp_r3, sharp_p3 = 0.35, 110
-        cv_amount = 1.15
-        rationale.append("Soft/small source → maximum faithful focus boost (3-pass + edge sharpen)")
-    elif needs_strong_focus:
-        sharp_r1, sharp_p1 = 1.8, 210
-        sharp_r2, sharp_p2 = 0.75, 145
-        sharp_r3, sharp_p3 = 0.35, 95
-        cv_amount = 0.95
-        rationale.append("Marketing upscale → strong multi-pass sharpen for print crispness")
-    else:
-        sharp_r1, sharp_p1 = 1.5, 185
-        sharp_r2, sharp_p2 = 0.65, 125
-        sharp_r3, sharp_p3 = 0.3, 85
-        cv_amount = 0.75
-        rationale.append("Larger source → firm polish sharpen (still focus-forward)")
+        sharp_r1, sharp_p1 = 2.0, 220
+        sharp_r2, sharp_p2 = 0.9, 155
+        sharp_r3, sharp_p3 = 0.4, 100
+        sharp_r4, sharp_p4 = 0.2, 65
+        cv_amount = 1.2
+        lab_amount = 0.9
+        rationale.append("Faithful upscale → strong edge-aware sharpen stack")
 
     # Exposure / contrast
     clahe = 1.5
@@ -252,7 +247,10 @@ def build_recipe(stats: ImageStats) -> Recipe:
         sharp_percent_2=sharp_p2,
         sharp_radius_3=sharp_r3,
         sharp_percent_3=sharp_p3,
+        sharp_radius_4=sharp_r4,
+        sharp_percent_4=sharp_p4,
         cv_sharpen_amount=cv_amount,
+        lab_sharpen_amount=lab_amount,
         rationale=rationale,
     )
 
@@ -292,16 +290,84 @@ def denoise(bgr: np.ndarray, h: int) -> np.ndarray:
     return bilateral
 
 
+def realesrgan_upscale(path: Path, scale: int) -> np.ndarray:
+    """AI upscale via Real-ESRGAN ncnn — recovers detail faithful Lanczos cannot."""
+    if not REALESRGAN_BIN.exists():
+        raise RuntimeError(f"Real-ESRGAN not found at {REALESRGAN_BIN}")
+    with tempfile.TemporaryDirectory() as tmp:
+        out_png = Path(tmp) / "upscaled.png"
+        subprocess.run(
+            [
+                str(REALESRGAN_BIN),
+                "-i",
+                str(path),
+                "-o",
+                str(out_png),
+                "-n",
+                "realesrgan-x4plus",
+                "-s",
+                str(scale),
+                "-m",
+                str(REALESRGAN_MODELS),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        bgr = cv2.imread(str(out_png), cv2.IMREAD_COLOR)
+        if bgr is None:
+            raise RuntimeError(f"Real-ESRGAN failed for {path}")
+        return bgr
+
+
 def multiscale_sharpen_bgr(bgr: np.ndarray, amount: float) -> np.ndarray:
     """Faithful high-frequency emphasis — sharpens existing edges, does not invent objects."""
     if amount <= 0:
         return bgr
     base = bgr.astype(np.float32)
     acc = base.copy()
-    for sigma, weight in ((2.2, 0.30), (1.1, 0.42), (0.55, 0.50)):
+    for sigma, weight in ((2.2, 0.32), (1.1, 0.42), (0.55, 0.50)):
         blurred = cv2.GaussianBlur(bgr, (0, 0), sigma)
         acc += amount * weight * (base - blurred.astype(np.float32))
     return np.clip(acc, 0, 255).astype(np.uint8)
+
+
+def edge_masked_sharpen(bgr: np.ndarray, amount: float) -> np.ndarray:
+    """Sharpen edges/text only — flat areas stay clean (no grain explosion)."""
+    if amount <= 0:
+        return bgr
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Laplacian(gray, cv2.CV_32F)
+    mask = cv2.convertScaleAbs(np.abs(edges))
+    mask = cv2.GaussianBlur(mask, (0, 0), 1.5)
+    mask = mask.astype(np.float32) / (float(mask.max()) + 1e-6)
+    mask = np.clip((mask - 0.04) * 2.8, 0.0, 1.0)
+    sharp = multiscale_sharpen_bgr(bgr, amount)
+    mask3 = np.dstack([mask, mask, mask])
+    blended = bgr.astype(np.float32) * (1.0 - mask3) + sharp.astype(np.float32) * mask3
+    return np.clip(blended, 0, 255).astype(np.uint8)
+
+
+def sharpen_lab_l(bgr: np.ndarray, amount: float) -> np.ndarray:
+    """Sharpen luminance only — crisp edges without RGB colour halos."""
+    if amount <= 0:
+        return bgr
+    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB)
+    l, a, b = cv2.split(lab)
+    blur = cv2.GaussianBlur(l, (0, 0), 1.6)
+    l_sharp = cv2.addWeighted(l, 1.0 + amount, blur, -amount, 0)
+    return cv2.cvtColor(cv2.merge([l_sharp, a, b]), cv2.COLOR_LAB2BGR)
+
+
+def detail_enhance_bgr(bgr: np.ndarray) -> np.ndarray:
+    """Local structure boost — reads sharper without inventing new objects."""
+    return cv2.detailEnhance(bgr, sigma_s=12, sigma_r=0.07)
+
+
+def crisp_kernel_pass(bgr: np.ndarray, strength: float = 0.22) -> np.ndarray:
+    """Micro-detail kernel — final edge crispness pass."""
+    kernel = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], dtype=np.float32)
+    sharpened = cv2.filter2D(bgr, -1, kernel)
+    return cv2.addWeighted(bgr, 1.0 - strength, sharpened, strength, 0)
 
 
 def dehaze_contrast(bgr: np.ndarray, clip: float) -> np.ndarray:
@@ -331,10 +397,12 @@ def ensure_min_size(img: Image.Image, min_long: int = MIN_LONG_EDGE) -> Image.Im
 
 
 def polish_bgr(bgr: np.ndarray, recipe: Recipe) -> Image.Image:
-    bgr = denoise(bgr, recipe.denoise_h)
+    if recipe.denoise_h > 0:
+        bgr = denoise(bgr, recipe.denoise_h)
     bgr = auto_white_balance(bgr, strength=recipe.wb_strength)
     bgr = dehaze_contrast(bgr, clip=recipe.clahe_clip)
-    bgr = multiscale_sharpen_bgr(bgr, recipe.cv_sharpen_amount)
+    bgr = edge_masked_sharpen(bgr, recipe.cv_sharpen_amount)
+    bgr = sharpen_lab_l(bgr, recipe.lab_sharpen_amount)
 
     img = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
     img = ImageEnhance.Contrast(img).enhance(recipe.contrast)
@@ -343,6 +411,7 @@ def polish_bgr(bgr: np.ndarray, recipe: Recipe) -> Image.Image:
     img = unsharp_mask(img, recipe.sharp_radius_1, recipe.sharp_percent_1)
     img = unsharp_mask(img, recipe.sharp_radius_2, recipe.sharp_percent_2)
     img = unsharp_mask(img, recipe.sharp_radius_3, recipe.sharp_percent_3)
+    img = unsharp_mask(img, recipe.sharp_radius_4, recipe.sharp_percent_4)
     return ensure_min_size(img)
 
 
@@ -392,8 +461,17 @@ def process_source(path: Path, out_dir: Path, reports_dir: Path) -> dict:
     if bgr is None:
         raise RuntimeError(f"Failed to read {path}")
 
-    if recipe.upscale_mode == "faithful":
-        bgr = faithful_upscale(bgr, recipe.upscale)
+    if recipe.upscale_mode == "realesrgan":
+        bgr = realesrgan_upscale(path, recipe.upscale)
+        long_edge = max(bgr.shape[0], bgr.shape[1])
+        if long_edge < MIN_LONG_EDGE:
+            factor = MIN_LONG_EDGE / long_edge
+            h, w = bgr.shape[:2]
+            bgr = cv2.resize(
+                bgr,
+                (int(round(w * factor)), int(round(h * factor))),
+                interpolation=cv2.INTER_LANCZOS4,
+            )
     else:
         bgr = faithful_upscale(bgr, recipe.upscale)
 
@@ -430,10 +508,10 @@ def process_all(source_dir: Path, out_dir: Path, reports_dir: Path) -> list[dict
 
     summary = {
         "count": len(results),
-        "mode": "per_image_tailored_originality_first",
+        "mode": "realesrgan_zero_blur_originality_aware",
         "notes": [
-            "Faithful Lanczos upscale — no content invention",
-            "Per-image analysis and tailored recipe",
+            "Real-ESRGAN x4/x2 upscale — recovers detail from soft sources",
+            "Edge-masked polish sharpen (no grain explosion)",
             "JPEG+PNG @ 300 DPI",
         ],
         "photos": results,
