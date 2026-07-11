@@ -1,0 +1,44 @@
+{
+  "stats": {
+    "path": "photo-booth-marketing/originals/06-silver-frame-smile-to-start.jpeg",
+    "width": 406,
+    "height": 383,
+    "megapixels": 0.16,
+    "blur_score": 2019.9,
+    "noise_score": 9.94,
+    "mean_luma": 77.1,
+    "highlight_pct": 2.15,
+    "shadow_pct": 20.29,
+    "color_cast": "cool",
+    "issues": [
+      "low_resolution",
+      "visible_noise_or_compression",
+      "crushed_shadows",
+      "cool_color_cast"
+    ]
+  },
+  "recipe": {
+    "name": "06-silver-frame-smile-to-start",
+    "upscale": 4,
+    "upscale_mode": "faithful",
+    "denoise_h": 5,
+    "wb_strength": 0.35,
+    "clahe_clip": 1.9,
+    "contrast": 1.1,
+    "color": 1.07,
+    "brightness": 1.07,
+    "sharp_radius_1": 1.1,
+    "sharp_percent_1": 115,
+    "sharp_radius_2": 0.5,
+    "sharp_percent_2": 60,
+    "rationale": [
+      "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+      "Very small source \u2192 4\u00d7 faithful Lanczos upscale (no content invention)",
+      "High noise/compression \u2192 medium denoise (preserve edges)",
+      "Already fairly sharp \u2192 light polish sharpen",
+      "Dark image \u2192 lift shadows + stronger local contrast",
+      "Cool cast \u2192 stronger white-balance correction",
+      "Export JPEG+PNG @ 300 DPI for print"
+    ]
+  }
+}

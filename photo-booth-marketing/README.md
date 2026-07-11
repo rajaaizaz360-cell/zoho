@@ -1,5 +1,21 @@
 # DJ Band / Photo Booth — Print-Ready Marketing Photos
 
+## Download (one folder)
+
+**All finished work is in:** [`deliverables/`](deliverables/)
+
+- `deliverables/print-ready-jpg/` — 14 print-ready JPEGs @ 300 DPI  
+- `deliverables/print-ready-png/` — lossless PNG masters  
+- `deliverables/originals/` — source files  
+- `deliverables/analysis/` — per-photo reports  
+- `deliverables/STATUS.md` — what's done / not done / confidence notes  
+
+GitHub: https://github.com/rajaaizaz360-cell/zoho/tree/cursor/mirror-booth-print-ready-5454/photo-booth-marketing/deliverables
+
+ZIP: https://github.com/rajaaizaz360-cell/zoho/archive/refs/heads/cursor/mirror-booth-print-ready-5454.zip
+
+---
+
 ## Ongoing workflow (per photo)
 
 **Hard rule: originality first.** Never invent, replace, or redesign objects (printers, props, people, branding, on-screen text). Quality fixes only.
