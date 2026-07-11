@@ -139,73 +139,78 @@ def analyze_image(path: Path) -> ImageStats:
 
 
 def build_recipe(stats: ImageStats) -> Recipe:
-    """Tailor processing to this photo only — not a one-size-fits-all preset."""
-    rationale: list[str] = []
+    """Tailor processing to this photo only — originality first, never invent content."""
+    rationale: list[str] = [
+        "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot"
+    ]
 
     long_edge = max(stats.width, stats.height)
+    # Default to faithful Lanczos so equipment (e.g. printers) is never redesigned.
+    # Generative AI upscalers can invent/alter objects on small WhatsApp sources.
+    upscale_mode = "faithful"
     if long_edge < 700:
         upscale = 4
-        rationale.append("Very small source → 4× AI upscale")
+        rationale.append("Very small source → 4× faithful Lanczos upscale (no content invention)")
     elif long_edge < 1400:
         upscale = 4
-        rationale.append("Small/medium source → 4× AI upscale")
+        rationale.append("Small/medium source → 4× faithful Lanczos upscale")
     elif long_edge < 2400:
         upscale = 2
-        rationale.append("Already decent size → 2× AI upscale")
+        rationale.append("Decent size → 2× faithful Lanczos upscale")
     else:
         upscale = 2
-        rationale.append("Large source → 2× AI upscale to protect natural detail")
+        rationale.append("Large source → 2× faithful Lanczos upscale")
 
     # Denoise: stronger only when noise/compression is high
     if stats.noise_score > 12 or "visible_noise_or_compression" in stats.issues:
-        denoise_h = 6
-        rationale.append("High noise/compression → stronger denoise")
+        denoise_h = 5
+        rationale.append("High noise/compression → medium denoise (preserve edges)")
     elif stats.noise_score > 8:
-        denoise_h = 4
-        rationale.append("Moderate noise → medium denoise")
+        denoise_h = 3
+        rationale.append("Moderate noise → light-medium denoise")
     else:
         denoise_h = 2
         rationale.append("Clean enough → light denoise only")
 
-    # Softness drives sharpening
+    # Softness drives sharpening — keep moderate to avoid fake detail
     if "soft_focus_or_blur" in stats.issues:
-        sharp_r1, sharp_p1 = 1.8, 185
-        sharp_r2, sharp_p2 = 0.7, 110
-        rationale.append("Soft/blurry → aggressive dual-pass sharpen")
+        sharp_r1, sharp_p1 = 1.5, 155
+        sharp_r2, sharp_p2 = 0.6, 90
+        rationale.append("Soft/blurry → stronger sharpen (no invented detail)")
     elif "mild_softness" in stats.issues:
-        sharp_r1, sharp_p1 = 1.5, 160
-        sharp_r2, sharp_p2 = 0.6, 95
+        sharp_r1, sharp_p1 = 1.3, 140
+        sharp_r2, sharp_p2 = 0.55, 80
         rationale.append("Mild softness → medium sharpen")
     else:
-        sharp_r1, sharp_p1 = 1.2, 130
-        sharp_r2, sharp_p2 = 0.5, 70
+        sharp_r1, sharp_p1 = 1.1, 115
+        sharp_r2, sharp_p2 = 0.5, 60
         rationale.append("Already fairly sharp → light polish sharpen")
 
     # Exposure / contrast
-    clahe = 1.6
-    contrast = 1.08
-    brightness = 1.03
+    clahe = 1.5
+    contrast = 1.06
+    brightness = 1.02
     if "underexposed" in stats.issues or "crushed_shadows" in stats.issues:
-        clahe = 2.1
-        brightness = 1.08
-        contrast = 1.12
+        clahe = 1.9
+        brightness = 1.07
+        contrast = 1.10
         rationale.append("Dark image → lift shadows + stronger local contrast")
     if "overexposed" in stats.issues or "blown_highlights" in stats.issues:
-        clahe = 1.3
+        clahe = 1.25
         brightness = 0.97
-        contrast = 1.05
+        contrast = 1.04
         rationale.append("Bright/blown → pull highlights, gentler CLAHE")
 
     # Color
-    color = 1.12
-    wb = 0.28
+    color = 1.08
+    wb = 0.25
     if stats.color_cast == "warm":
-        wb = 0.38
-        color = 1.08
+        wb = 0.35
+        color = 1.06
         rationale.append("Warm cast → stronger white-balance correction")
     elif stats.color_cast == "cool":
-        wb = 0.38
-        color = 1.10
+        wb = 0.35
+        color = 1.07
         rationale.append("Cool cast → stronger white-balance correction")
     else:
         rationale.append("Neutral cast → mild vibrance only")
@@ -215,6 +220,7 @@ def build_recipe(stats: ImageStats) -> Recipe:
     return Recipe(
         name=Path(stats.path).stem,
         upscale=upscale,
+        upscale_mode=upscale_mode,
         denoise_h=denoise_h,
         wb_strength=wb,
         clahe_clip=clahe,
@@ -227,6 +233,25 @@ def build_recipe(stats: ImageStats) -> Recipe:
         sharp_percent_2=sharp_p2,
         rationale=rationale,
     )
+
+
+def faithful_upscale(bgr: np.ndarray, scale: int, min_long: int = MIN_LONG_EDGE) -> np.ndarray:
+    """Multi-step Lanczos upscale — preserves original content, no hallucination."""
+    h, w = bgr.shape[:2]
+    target_long = max(max(w, h) * scale, min_long)
+    current = bgr
+    while max(current.shape[0], current.shape[1]) * 2 < target_long * 0.98:
+        current = cv2.resize(current, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_LANCZOS4)
+    ch, cw = current.shape[:2]
+    long_edge = max(ch, cw)
+    if long_edge < target_long:
+        factor = target_long / long_edge
+        current = cv2.resize(
+            current,
+            (int(round(cw * factor)), int(round(ch * factor))),
+            interpolation=cv2.INTER_LANCZOS4,
+        )
+    return current
 
 
 def unsharp_mask(img: Image.Image, radius: float, percent: int, threshold: int = 2) -> Image.Image:
