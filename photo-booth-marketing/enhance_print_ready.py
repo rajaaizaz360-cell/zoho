@@ -66,6 +66,9 @@ class Recipe:
     sharp_percent_1: int
     sharp_radius_2: float
     sharp_percent_2: int
+    sharp_radius_3: float
+    sharp_percent_3: int
+    cv_sharpen_amount: float  # multi-scale BGR unsharp strength
     rationale: list[str]
 
 
@@ -161,30 +164,46 @@ def build_recipe(stats: ImageStats) -> Recipe:
         upscale = 2
         rationale.append("Large source → 2× faithful Lanczos upscale")
 
-    # Denoise: stronger only when noise/compression is high
+    # Denoise: lighter when sharpening hard — heavy NLM softens edges before sharpen.
     if stats.noise_score > 12 or "visible_noise_or_compression" in stats.issues:
-        denoise_h = 5
-        rationale.append("High noise/compression → medium denoise (preserve edges)")
-    elif stats.noise_score > 8:
         denoise_h = 3
-        rationale.append("Moderate noise → light-medium denoise")
-    else:
+        rationale.append("Noisy source → edge-preserving denoise (bilateral blend, keeps focus)")
+    elif stats.noise_score > 8:
         denoise_h = 2
-        rationale.append("Clean enough → light denoise only")
-
-    # Softness drives sharpening — keep moderate to avoid fake detail
-    if "soft_focus_or_blur" in stats.issues:
-        sharp_r1, sharp_p1 = 1.5, 155
-        sharp_r2, sharp_p2 = 0.6, 90
-        rationale.append("Soft/blurry → stronger sharpen (no invented detail)")
-    elif "mild_softness" in stats.issues:
-        sharp_r1, sharp_p1 = 1.3, 140
-        sharp_r2, sharp_p2 = 0.55, 80
-        rationale.append("Mild softness → medium sharpen")
+        rationale.append("Moderate noise → light edge-preserving denoise")
     else:
-        sharp_r1, sharp_p1 = 1.1, 115
-        sharp_r2, sharp_p2 = 0.5, 60
-        rationale.append("Already fairly sharp → light polish sharpen")
+        denoise_h = 1
+        rationale.append("Clean enough → minimal denoise to protect sharpness")
+
+    # Focus-first sharpening — marketing photos must read crisp at print size.
+    # Laplacian on small JPEGs is unreliable (compression fakes "sharp"), so also
+    # key off resolution and visible softness issues.
+    needs_max_focus = (
+        "soft_focus_or_blur" in stats.issues
+        or "mild_softness" in stats.issues
+        or "low_resolution" in stats.issues
+        or stats.blur_score < 500
+    )
+    needs_strong_focus = needs_max_focus or stats.megapixels < 1.5 or stats.blur_score < 1200
+
+    if needs_max_focus:
+        sharp_r1, sharp_p1 = 2.0, 240
+        sharp_r2, sharp_p2 = 0.9, 165
+        sharp_r3, sharp_p3 = 0.35, 110
+        cv_amount = 1.15
+        rationale.append("Soft/small source → maximum faithful focus boost (3-pass + edge sharpen)")
+    elif needs_strong_focus:
+        sharp_r1, sharp_p1 = 1.8, 210
+        sharp_r2, sharp_p2 = 0.75, 145
+        sharp_r3, sharp_p3 = 0.35, 95
+        cv_amount = 0.95
+        rationale.append("Marketing upscale → strong multi-pass sharpen for print crispness")
+    else:
+        sharp_r1, sharp_p1 = 1.5, 185
+        sharp_r2, sharp_p2 = 0.65, 125
+        sharp_r3, sharp_p3 = 0.3, 85
+        cv_amount = 0.75
+        rationale.append("Larger source → firm polish sharpen (still focus-forward)")
 
     # Exposure / contrast
     clahe = 1.5
@@ -231,6 +250,9 @@ def build_recipe(stats: ImageStats) -> Recipe:
         sharp_percent_1=sharp_p1,
         sharp_radius_2=sharp_r2,
         sharp_percent_2=sharp_p2,
+        sharp_radius_3=sharp_r3,
+        sharp_percent_3=sharp_p3,
+        cv_sharpen_amount=cv_amount,
         rationale=rationale,
     )
 
@@ -254,14 +276,32 @@ def faithful_upscale(bgr: np.ndarray, scale: int, min_long: int = MIN_LONG_EDGE)
     return current
 
 
-def unsharp_mask(img: Image.Image, radius: float, percent: int, threshold: int = 2) -> Image.Image:
+def unsharp_mask(img: Image.Image, radius: float, percent: int, threshold: int = 0) -> Image.Image:
     return img.filter(ImageFilter.UnsharpMask(radius=radius, percent=percent, threshold=threshold))
 
 
 def denoise(bgr: np.ndarray, h: int) -> np.ndarray:
+    """Edge-preserving denoise — avoids NLM softness that kills perceived focus."""
     if h <= 0:
         return bgr
-    return cv2.fastNlMeansDenoisingColored(bgr, None, h, h, 7, 21)
+    bilateral = cv2.bilateralFilter(bgr, d=7, sigmaColor=42, sigmaSpace=42)
+    if h >= 3:
+        nlm = cv2.fastNlMeansDenoisingColored(bgr, None, h, h, 7, 21)
+        # Favour bilateral edges; NLM only for chroma/grain reduction
+        return cv2.addWeighted(bilateral, 0.62, nlm, 0.38, 0)
+    return bilateral
+
+
+def multiscale_sharpen_bgr(bgr: np.ndarray, amount: float) -> np.ndarray:
+    """Faithful high-frequency emphasis — sharpens existing edges, does not invent objects."""
+    if amount <= 0:
+        return bgr
+    base = bgr.astype(np.float32)
+    acc = base.copy()
+    for sigma, weight in ((2.2, 0.30), (1.1, 0.42), (0.55, 0.50)):
+        blurred = cv2.GaussianBlur(bgr, (0, 0), sigma)
+        acc += amount * weight * (base - blurred.astype(np.float32))
+    return np.clip(acc, 0, 255).astype(np.uint8)
 
 
 def dehaze_contrast(bgr: np.ndarray, clip: float) -> np.ndarray:
@@ -294,6 +334,7 @@ def polish_bgr(bgr: np.ndarray, recipe: Recipe) -> Image.Image:
     bgr = denoise(bgr, recipe.denoise_h)
     bgr = auto_white_balance(bgr, strength=recipe.wb_strength)
     bgr = dehaze_contrast(bgr, clip=recipe.clahe_clip)
+    bgr = multiscale_sharpen_bgr(bgr, recipe.cv_sharpen_amount)
 
     img = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
     img = ImageEnhance.Contrast(img).enhance(recipe.contrast)
@@ -301,6 +342,7 @@ def polish_bgr(bgr: np.ndarray, recipe: Recipe) -> Image.Image:
     img = ImageEnhance.Brightness(img).enhance(recipe.brightness)
     img = unsharp_mask(img, recipe.sharp_radius_1, recipe.sharp_percent_1)
     img = unsharp_mask(img, recipe.sharp_radius_2, recipe.sharp_percent_2)
+    img = unsharp_mask(img, recipe.sharp_radius_3, recipe.sharp_percent_3)
     return ensure_min_size(img)
 
 
