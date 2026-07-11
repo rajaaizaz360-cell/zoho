@@ -9,7 +9,7 @@
 | Status | Count | Notes |
 |--------|-------|-------|
 | Done & in this folder | **14 photos** | Melbourne 01–07 + Sydney 08–14 |
-| Not done | **~15–20 photos** | Sent in chat but never saved as files on the server |
+| Not done | **~20 photos** | Sent in chat (incl. batch 2 on 2026-07-11) but never saved as files |
 
 ---
 
@@ -47,7 +47,7 @@ https://github.com/rajaaizaz360-cell/zoho/archive/refs/heads/cursor/mirror-booth
 - **Sydney 08–14** — sourced from your Sydney website gallery. Processing is solid; confirm these are the exact versions you wanted (vs newer chat uploads).
 
 ### Low confidence / not processed
-- **~15 chat photos** (DJ shots, guest book, first dance, Red Bull EKKA, booth setups, wedding selfie, Queenie’s 21st strip, etc.) — **could not process** because chat images were not saved as files. Need re-upload as files or ZIP.
+- **~20 chat photos** — **could not process** because chat images are not saved as files. Latest batch (8): ballroom booth, uni DJ POV, guest book, outdoor dance, DJ selfie, first dance, Red Bull EKKA, floral booth+printer. Need re-upload as files or ZIP.
 - **Video frame / heavy motion blur** — even with files, improvement would be limited without inventing fake detail.
 - **Very dark / pink-lit selfies** — colour can be improved; full de-blur without looking fake is hard.
 

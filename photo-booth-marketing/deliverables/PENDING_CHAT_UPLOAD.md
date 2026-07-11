@@ -21,30 +21,26 @@ Upload a single ZIP to chat containing all originals.
 
 ---
 
-## Still waiting for file upload (~15 unique chat photos)
+## Still waiting for file upload (~20 unique chat photos)
 
-| ID | Description |
-|----|-------------|
-| A | Mt Buller outdoor DJ + bongos |
-| B | Gold mirror booth — “Love you Brett” |
-| C | Mt Buller outdoor DJ + microphone |
-| D | Black flight-case booth — “Dancing Queen?” group |
-| E | DJ POV — Denon + MacBook dance floor |
-| F | Overhead photobooth — white tufted backdrop |
-| G | Outdoor dance floor — girls dancing (photo) |
-| H | Ballroom — white backlit booth + chandelier |
-| I | Uni DJ POV — Melbourne/RMIT logos |
-| J | Guest book — Pooja & Sreeram strip |
-| K | Outdoor dance — video frame (limited improvement) |
-| L | DJ pink selfie |
-| M | First dance + dry ice fog |
-| N | Red Bull / EKKA RACES outdoor DJ |
-| O | Booth setup — printer + floral backdrop (table) |
-| P | Night DJ + gold balloons |
-| Q | Outdoor wedding night selfie |
-| R | Ballroom wide — tufted backdrop + beige printer |
-| S | Wedding head table — couple + child |
-| T | Queenie’s 21st photo strip layout |
+Chat images are **visible to the agent but not saved as files** — re-upload required.
+
+### Batch 2 received in chat (2026-07-11) — 8 photos, NOT on disk yet
+
+| # | Suggested filename | Description |
+|---|-------------------|-------------|
+| 15 | `15-ballroom-white-booth-chandelier.jpg` | Ballroom DJ stage — white backlit booth panels, chandelier |
+| 16 | `16-uni-dj-pov-melbourne-rmit.jpg` | DJ POV — Melbourne Uni / RMIT Cheer & Dance logos |
+| 17 | `17-guestbook-pooja-sreeram.jpg` | Guest book — Pooja & Sreeram, djband.com.au |
+| 18 | `18-outdoor-dance-floor-girls.jpg` | Outdoor dance floor — girls dancing barefoot |
+| 19 | `19-dj-pink-selfie.jpg` | DJ pink/magenta selfie with laptop |
+| 20 | `20-first-dance-dry-ice-fog.jpg` | Wedding first dance — dry ice fog |
+| 21 | `21-red-bull-ekka-dj.jpg` | Red Bull / EKKA RACES outdoor DJ |
+| 22 | `22-booth-printer-floral-backdrop.jpg` | Booth + printer + floral backdrop |
+
+### Earlier batches (also NOT on disk)
+
+See `photo-booth-marketing/PENDING_CHAT_UPLOAD.md` for full list (A–T).
 
 Once uploaded, run:
 ```bash
