@@ -1,0 +1,43 @@
+{
+  "stats": {
+    "path": "photo-booth-marketing/batch-sydney/originals/08-sydney-masquerade-women.jpeg",
+    "width": 1200,
+    "height": 1600,
+    "megapixels": 1.92,
+    "blur_score": 2056.4,
+    "noise_score": 10.02,
+    "mean_luma": 102.7,
+    "highlight_pct": 0.37,
+    "shadow_pct": 21.56,
+    "color_cast": "warm",
+    "issues": [
+      "visible_noise_or_compression",
+      "crushed_shadows",
+      "warm_color_cast"
+    ]
+  },
+  "recipe": {
+    "name": "08-sydney-masquerade-women",
+    "upscale": 2,
+    "upscale_mode": "faithful",
+    "denoise_h": 5,
+    "wb_strength": 0.35,
+    "clahe_clip": 1.9,
+    "contrast": 1.1,
+    "color": 1.06,
+    "brightness": 1.07,
+    "sharp_radius_1": 1.1,
+    "sharp_percent_1": 115,
+    "sharp_radius_2": 0.5,
+    "sharp_percent_2": 60,
+    "rationale": [
+      "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+      "Decent size \u2192 2\u00d7 faithful Lanczos upscale",
+      "High noise/compression \u2192 medium denoise (preserve edges)",
+      "Already fairly sharp \u2192 light polish sharpen",
+      "Dark image \u2192 lift shadows + stronger local contrast",
+      "Warm cast \u2192 stronger white-balance correction",
+      "Export JPEG+PNG @ 300 DPI for print"
+    ]
+  }
+}

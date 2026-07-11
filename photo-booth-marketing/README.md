@@ -1,60 +1,44 @@
-# Mirror Photo Booth — Print-Ready Marketing Photos
+# DJ Band / Photo Booth — Print-Ready Marketing Photos
 
 ## Ongoing workflow (per photo)
 
-For every new batch, each photo is handled **individually** — not with one shared preset.
-
 **Hard rule: originality first.** Never invent, replace, or redesign objects (printers, props, people, branding, on-screen text). Quality fixes only.
 
-1. **Inspect** the photo visually and with metrics (blur, noise, exposure, resolution, color cast)
-2. **Write a tailored plan** for that photo only (what to fix + why)
-3. **Confirm** the per-image plan before processing (when you ask)
-4. **Upscale + enhance** using that photo’s recipe (default: faithful Lanczos — no content invention)
-5. **Export** separate print-ready JPEG + PNG @ 300 DPI
+1. Inspect each photo separately
+2. Write a tailored fix plan
+3. Confirm when requested
+4. Process with faithful Lanczos upscale + tailored polish
+5. Export separate JPEG + PNG @ 300 DPI
 
-### Typical per-image decisions
-| Finding | Treatment |
-|---------|-----------|
-| Soft / blurry | Stronger dual-pass sharpen |
-| Heavy WhatsApp/JPEG grain | Stronger denoise |
-| Already sharp & clean | Light polish only |
-| Tiny source | 4× faithful Lanczos upscale |
-| Larger source | 2× faithful Lanczos upscale |
-| Warm/cool cast | Stronger white-balance |
-| Dark / crushed shadows | Lift + local contrast |
-| Blown highlights | Pull brightness, gentler contrast |
+## Processed batches
 
-### Commands
+| Batch | Folder | Count |
+|-------|--------|-------|
+| Melbourne mirror booth | `print-ready/melbourne/` | 7 |
+| Sydney photobooth | `print-ready/sydney/` | 7 |
+
+Combined manifest: `print-ready/manifest.json`  
+Per-photo analysis: `analysis/melbourne/`, `analysis/sydney/`
+
+## Commands
+
 ```bash
-# 1) Drop new originals into incoming/
-mkdir -p photo-booth-marketing/incoming
+# Full pipeline for a folder of originals
+python3 photo-booth-marketing/enhance_print_ready.py process \
+  --source photo-booth-marketing/incoming \
+  --out photo-booth-marketing/print-ready/batch-03 \
+  --reports photo-booth-marketing/analysis/batch-03
 
-# 2) Analyse each photo and print a tailored plan
+# Plan only (no export)
 python3 photo-booth-marketing/enhance_print_ready.py plan \
   --source photo-booth-marketing/incoming
-
-# 3) After AI upscale into /tmp/booth-upscaled, apply tailored recipes
-python3 photo-booth-marketing/enhance_print_ready.py enhance
 ```
 
-Analysis reports land in `photo-booth-marketing/analysis/`.
+## Chat uploads
 
----
+Photos sent in chat are **not always saved as files**. For large batches, upload files to `incoming/` or send a ZIP. See `PENDING_CHAT_UPLOAD.md`.
 
-## Batch 1 deliverables (already processed)
+## Download
 
-Enhanced Melbourne Interactive Entertainment mirror photobooth gallery photos.
-
-| # | File | Print size @ 300 DPI |
-|---|------|----------------------|
-| 01 | `01-gold-frame-touch-to-start-print.jpg` | ~10.2 × 13.7 in |
-| 02 | `02-purple-vip-red-carpet-print.jpg` | ~10.2 × 12.0 in |
-| 03 | `03-wedding-sophia-brenden-print.jpg` | ~9.0 × 12.0 in |
-| 04 | `04-gold-frame-outdoor-vip-print.jpg` | ~9.6 × 12.0 in |
-| 05 | `05-gold-frame-last-chance-hot-print.jpg` | ~10.8 × 12.0 in |
-| 06 | `06-silver-frame-smile-to-start-print.jpg` | ~12.0 × 11.3 in |
-| 07 | `07-gold-frame-geometric-backdrop-print.jpg` | ~8.0 × 12.0 in |
-
-- **JPEG** — web / most print labs  
-- **PNG** — lossless master  
-- **Originals** — `originals/`
+- Folder: https://github.com/rajaaizaz360-cell/zoho/tree/cursor/mirror-booth-print-ready-5454/photo-booth-marketing/print-ready
+- ZIP: https://github.com/rajaaizaz360-cell/zoho/archive/refs/heads/cursor/mirror-booth-print-ready-5454.zip

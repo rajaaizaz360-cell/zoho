@@ -290,11 +290,7 @@ def ensure_min_size(img: Image.Image, min_long: int = MIN_LONG_EDGE) -> Image.Im
     return img.resize((int(round(w * scale)), int(round(h * scale))), Image.Resampling.LANCZOS)
 
 
-def polish(path: Path, recipe: Recipe, out_dir: Path, reports_dir: Path) -> dict:
-    bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
-    if bgr is None:
-        raise RuntimeError(f"Failed to read {path}")
-
+def polish_bgr(bgr: np.ndarray, recipe: Recipe) -> Image.Image:
     bgr = denoise(bgr, recipe.denoise_h)
     bgr = auto_white_balance(bgr, strength=recipe.wb_strength)
     bgr = dehaze_contrast(bgr, clip=recipe.clahe_clip)
@@ -305,14 +301,14 @@ def polish(path: Path, recipe: Recipe, out_dir: Path, reports_dir: Path) -> dict
     img = ImageEnhance.Brightness(img).enhance(recipe.brightness)
     img = unsharp_mask(img, recipe.sharp_radius_1, recipe.sharp_percent_1)
     img = unsharp_mask(img, recipe.sharp_radius_2, recipe.sharp_percent_2)
-    img = ensure_min_size(img)
+    return ensure_min_size(img)
 
+
+def save_outputs(img: Image.Image, stem: str, out_dir: Path) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     PREVIEWS.mkdir(parents=True, exist_ok=True)
-    reports_dir.mkdir(parents=True, exist_ok=True)
 
-    stem = recipe.name
     jpg_path = out_dir / f"{stem}-print.jpg"
     png_path = out_dir / f"{stem}-print.png"
     art_jpg = ARTIFACTS / f"{stem}-print.jpg"
@@ -337,8 +333,87 @@ def polish(path: Path, recipe: Recipe, out_dir: Path, reports_dir: Path) -> dict
         "artifact": str(art_jpg),
         "preview": str(preview),
         "print_at_300dpi_inches": [round(w / 300, 2), round(h / 300, 2)],
-        "recipe": asdict(recipe),
     }
+
+
+def process_source(path: Path, out_dir: Path, reports_dir: Path) -> dict:
+    """Analyse one source image, faithful upscale, tailored polish, export."""
+    stats = analyze_image(path)
+    recipe = build_recipe(stats)
+    recipe.name = path.stem
+
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    plan = {"stats": asdict(stats), "recipe": asdict(recipe)}
+    (reports_dir / f"{path.stem}-analysis.json").write_text(json.dumps(plan, indent=2))
+
+    bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise RuntimeError(f"Failed to read {path}")
+
+    if recipe.upscale_mode == "faithful":
+        bgr = faithful_upscale(bgr, recipe.upscale)
+    else:
+        bgr = faithful_upscale(bgr, recipe.upscale)
+
+    img = polish_bgr(bgr, recipe)
+    meta = save_outputs(img, path.stem, out_dir)
+    meta["recipe"] = asdict(recipe)
+    meta["issues"] = stats.issues
+    return meta
+
+
+def process_all(source_dir: Path, out_dir: Path, reports_dir: Path) -> list[dict]:
+    paths = sorted(
+        [
+            *source_dir.glob("*.jpg"),
+            *source_dir.glob("*.jpeg"),
+            *source_dir.glob("*.png"),
+            *source_dir.glob("*.webp"),
+        ]
+    )
+    if not paths:
+        raise SystemExit(f"No images found in {source_dir}")
+
+    results = []
+    for path in paths:
+        print(f"\nProcessing {path.name}...")
+        stats = analyze_image(path)
+        print(f"  {stats.width}x{stats.height} | issues: {', '.join(stats.issues) or 'none'}")
+        meta = process_source(path, out_dir, reports_dir)
+        print(
+            f"  -> {meta['width']}x{meta['height']} "
+            f"~{meta['print_at_300dpi_inches'][0]}x{meta['print_at_300dpi_inches'][1]} in @300dpi"
+        )
+        results.append(meta)
+
+    summary = {
+        "count": len(results),
+        "mode": "per_image_tailored_originality_first",
+        "notes": [
+            "Faithful Lanczos upscale — no content invention",
+            "Per-image analysis and tailored recipe",
+            "JPEG+PNG @ 300 DPI",
+        ],
+        "photos": results,
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "manifest.json").write_text(json.dumps(summary, indent=2))
+    (reports_dir / "batch-results.json").write_text(json.dumps(summary, indent=2))
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    (ARTIFACTS / "manifest.json").write_text(json.dumps(summary, indent=2))
+    print(f"\nWrote {len(results)} print-ready photos to {out_dir}")
+    return results
+
+
+def polish(path: Path, recipe: Recipe, out_dir: Path, reports_dir: Path) -> dict:
+    bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise RuntimeError(f"Failed to read {path}")
+
+    img = polish_bgr(bgr, recipe)
+    meta = save_outputs(img, recipe.name, out_dir)
+    meta["recipe"] = asdict(recipe)
+    return meta
 
 
 def plan_only(source_dir: Path, reports_dir: Path) -> list[dict]:
@@ -412,8 +487,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Per-image photobooth print enhancement")
     parser.add_argument(
         "mode",
-        choices=["plan", "enhance"],
-        help="plan = analyse each photo and write tailored recipes; enhance = apply recipes to upscaled PNGs",
+        choices=["plan", "enhance", "process"],
+        help="plan = analyse; enhance = polish upscaled PNGs; process = full faithful pipeline from source",
     )
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--upscaled", type=Path, default=DEFAULT_UPSCALED)
@@ -423,6 +498,8 @@ def main() -> None:
 
     if args.mode == "plan":
         plan_only(args.source, args.reports)
+    elif args.mode == "process":
+        process_all(args.source, args.out, args.reports)
     else:
         enhance_from_upscaled(args.upscaled, args.reports, args.out)
 
