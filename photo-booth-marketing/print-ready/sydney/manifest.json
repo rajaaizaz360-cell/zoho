@@ -1,0 +1,315 @@
+{
+  "count": 7,
+  "mode": "per_image_tailored_originality_first",
+  "notes": [
+    "Faithful Lanczos upscale \u2014 no content invention",
+    "Per-image analysis and tailored recipe",
+    "JPEG+PNG @ 300 DPI"
+  ],
+  "photos": [
+    {
+      "name": "08-sydney-masquerade-women",
+      "width": 2700,
+      "height": 3600,
+      "megapixels": 9.72,
+      "jpg": "photo-booth-marketing/print-ready/sydney/08-sydney-masquerade-women-print.jpg",
+      "png": "photo-booth-marketing/print-ready/sydney/08-sydney-masquerade-women-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/08-sydney-masquerade-women-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/08-sydney-masquerade-women-preview.jpg",
+      "print_at_300dpi_inches": [
+        9.0,
+        12.0
+      ],
+      "recipe": {
+        "name": "08-sydney-masquerade-women",
+        "upscale": 2,
+        "upscale_mode": "faithful",
+        "denoise_h": 5,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.1,
+        "sharp_percent_1": 115,
+        "sharp_radius_2": 0.5,
+        "sharp_percent_2": 60,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Decent size \u2192 2\u00d7 faithful Lanczos upscale",
+          "High noise/compression \u2192 medium denoise (preserve edges)",
+          "Already fairly sharp \u2192 light polish sharpen",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "visible_noise_or_compression",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "09-sydney-masquerade-women-2",
+      "width": 2700,
+      "height": 3600,
+      "megapixels": 9.72,
+      "jpg": "photo-booth-marketing/print-ready/sydney/09-sydney-masquerade-women-2-print.jpg",
+      "png": "photo-booth-marketing/print-ready/sydney/09-sydney-masquerade-women-2-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/09-sydney-masquerade-women-2-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/09-sydney-masquerade-women-2-preview.jpg",
+      "print_at_300dpi_inches": [
+        9.0,
+        12.0
+      ],
+      "recipe": {
+        "name": "09-sydney-masquerade-women-2",
+        "upscale": 2,
+        "upscale_mode": "faithful",
+        "denoise_h": 5,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.1,
+        "sharp_percent_1": 115,
+        "sharp_radius_2": 0.5,
+        "sharp_percent_2": 60,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Decent size \u2192 2\u00d7 faithful Lanczos upscale",
+          "High noise/compression \u2192 medium denoise (preserve edges)",
+          "Already fairly sharp \u2192 light polish sharpen",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "visible_noise_or_compression",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "10-sydney-photo-strips-cherish",
+      "width": 3600,
+      "height": 3471,
+      "megapixels": 12.5,
+      "jpg": "photo-booth-marketing/print-ready/sydney/10-sydney-photo-strips-cherish-print.jpg",
+      "png": "photo-booth-marketing/print-ready/sydney/10-sydney-photo-strips-cherish-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/10-sydney-photo-strips-cherish-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/10-sydney-photo-strips-cherish-preview.jpg",
+      "print_at_300dpi_inches": [
+        12.0,
+        11.57
+      ],
+      "recipe": {
+        "name": "10-sydney-photo-strips-cherish",
+        "upscale": 4,
+        "upscale_mode": "faithful",
+        "denoise_h": 5,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.25,
+        "contrast": 1.04,
+        "color": 1.06,
+        "brightness": 0.97,
+        "sharp_radius_1": 1.1,
+        "sharp_percent_1": 115,
+        "sharp_radius_2": 0.5,
+        "sharp_percent_2": 60,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Very small source \u2192 4\u00d7 faithful Lanczos upscale (no content invention)",
+          "High noise/compression \u2192 medium denoise (preserve edges)",
+          "Already fairly sharp \u2192 light polish sharpen",
+          "Bright/blown \u2192 pull highlights, gentler CLAHE",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "overexposed",
+        "blown_highlights",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "11-sydney-bunny-ears-couple",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "photo-booth-marketing/print-ready/sydney/11-sydney-bunny-ears-couple-print.jpg",
+      "png": "photo-booth-marketing/print-ready/sydney/11-sydney-bunny-ears-couple-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/11-sydney-bunny-ears-couple-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/11-sydney-bunny-ears-couple-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ],
+      "recipe": {
+        "name": "11-sydney-bunny-ears-couple",
+        "upscale": 4,
+        "upscale_mode": "faithful",
+        "denoise_h": 5,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.5,
+        "contrast": 1.06,
+        "color": 1.06,
+        "brightness": 1.02,
+        "sharp_radius_1": 1.1,
+        "sharp_percent_1": 115,
+        "sharp_radius_2": 0.5,
+        "sharp_percent_2": 60,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Small/medium source \u2192 4\u00d7 faithful Lanczos upscale",
+          "High noise/compression \u2192 medium denoise (preserve edges)",
+          "Already fairly sharp \u2192 light polish sharpen",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "12-sydney-bunny-ears-kiss",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "photo-booth-marketing/print-ready/sydney/12-sydney-bunny-ears-kiss-print.jpg",
+      "png": "photo-booth-marketing/print-ready/sydney/12-sydney-bunny-ears-kiss-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/12-sydney-bunny-ears-kiss-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/12-sydney-bunny-ears-kiss-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ],
+      "recipe": {
+        "name": "12-sydney-bunny-ears-kiss",
+        "upscale": 4,
+        "upscale_mode": "faithful",
+        "denoise_h": 5,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.1,
+        "sharp_percent_1": 115,
+        "sharp_radius_2": 0.5,
+        "sharp_percent_2": 60,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Small/medium source \u2192 4\u00d7 faithful Lanczos upscale",
+          "High noise/compression \u2192 medium denoise (preserve edges)",
+          "Already fairly sharp \u2192 light polish sharpen",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "13-sydney-bunny-ears-pose",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "photo-booth-marketing/print-ready/sydney/13-sydney-bunny-ears-pose-print.jpg",
+      "png": "photo-booth-marketing/print-ready/sydney/13-sydney-bunny-ears-pose-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/13-sydney-bunny-ears-pose-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/13-sydney-bunny-ears-pose-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ],
+      "recipe": {
+        "name": "13-sydney-bunny-ears-pose",
+        "upscale": 4,
+        "upscale_mode": "faithful",
+        "denoise_h": 5,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.1,
+        "sharp_percent_1": 115,
+        "sharp_radius_2": 0.5,
+        "sharp_percent_2": 60,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Small/medium source \u2192 4\u00d7 faithful Lanczos upscale",
+          "High noise/compression \u2192 medium denoise (preserve edges)",
+          "Already fairly sharp \u2192 light polish sharpen",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "14-sydney-bunny-ears-pose-2",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "photo-booth-marketing/print-ready/sydney/14-sydney-bunny-ears-pose-2-print.jpg",
+      "png": "photo-booth-marketing/print-ready/sydney/14-sydney-bunny-ears-pose-2-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/14-sydney-bunny-ears-pose-2-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/14-sydney-bunny-ears-pose-2-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ],
+      "recipe": {
+        "name": "14-sydney-bunny-ears-pose-2",
+        "upscale": 4,
+        "upscale_mode": "faithful",
+        "denoise_h": 2,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.1,
+        "sharp_percent_1": 115,
+        "sharp_radius_2": 0.5,
+        "sharp_percent_2": 60,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Small/medium source \u2192 4\u00d7 faithful Lanczos upscale",
+          "Clean enough \u2192 light denoise only",
+          "Already fairly sharp \u2192 light polish sharpen",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    }
+  ]
+}

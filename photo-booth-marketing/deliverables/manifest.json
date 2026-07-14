@@ -1,0 +1,697 @@
+{
+  "count": 14,
+  "mode": "realesrgan_zero_blur_originality_aware",
+  "notes": [
+    "Real-ESRGAN x4/x2 upscale \u2014 recovers detail from soft sources",
+    "Edge-masked polish sharpen (no grain explosion)",
+    "JPEG+PNG @ 300 DPI"
+  ],
+  "photos": [
+    {
+      "name": "01-gold-frame-touch-to-start",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "/tmp/booth-realesrgan-out/01-gold-frame-touch-to-start-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/01-gold-frame-touch-to-start-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/01-gold-frame-touch-to-start-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/01-gold-frame-touch-to-start-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ],
+      "recipe": {
+        "name": "01-gold-frame-touch-to-start",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.5,
+        "contrast": 1.06,
+        "color": 1.06,
+        "brightness": 1.02,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "02-purple-vip-red-carpet",
+      "width": 3066,
+      "height": 3600,
+      "megapixels": 11.04,
+      "jpg": "/tmp/booth-realesrgan-out/02-purple-vip-red-carpet-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/02-purple-vip-red-carpet-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/02-purple-vip-red-carpet-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/02-purple-vip-red-carpet-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.22,
+        12.0
+      ],
+      "recipe": {
+        "name": "02-purple-vip-red-carpet",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.5,
+        "contrast": 1.06,
+        "color": 1.06,
+        "brightness": 1.02,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "03-wedding-sophia-brenden",
+      "width": 2704,
+      "height": 3600,
+      "megapixels": 9.73,
+      "jpg": "/tmp/booth-realesrgan-out/03-wedding-sophia-brenden-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/03-wedding-sophia-brenden-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/03-wedding-sophia-brenden-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/03-wedding-sophia-brenden-preview.jpg",
+      "print_at_300dpi_inches": [
+        9.01,
+        12.0
+      ],
+      "recipe": {
+        "name": "03-wedding-sophia-brenden",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.5,
+        "contrast": 1.06,
+        "color": 1.06,
+        "brightness": 1.02,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "04-gold-frame-outdoor-vip",
+      "width": 2880,
+      "height": 3600,
+      "megapixels": 10.37,
+      "jpg": "/tmp/booth-realesrgan-out/04-gold-frame-outdoor-vip-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/04-gold-frame-outdoor-vip-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/04-gold-frame-outdoor-vip-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/04-gold-frame-outdoor-vip-preview.jpg",
+      "print_at_300dpi_inches": [
+        9.6,
+        12.0
+      ],
+      "recipe": {
+        "name": "04-gold-frame-outdoor-vip",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.25,
+        "contrast": 1.04,
+        "color": 1.06,
+        "brightness": 0.97,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Bright/blown \u2192 pull highlights, gentler CLAHE",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "blown_highlights",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "05-gold-frame-last-chance-hot",
+      "width": 3232,
+      "height": 3600,
+      "megapixels": 11.64,
+      "jpg": "/tmp/booth-realesrgan-out/05-gold-frame-last-chance-hot-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/05-gold-frame-last-chance-hot-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/05-gold-frame-last-chance-hot-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/05-gold-frame-last-chance-hot-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.77,
+        12.0
+      ],
+      "recipe": {
+        "name": "05-gold-frame-last-chance-hot",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "06-silver-frame-smile-to-start",
+      "width": 3600,
+      "height": 3396,
+      "megapixels": 12.23,
+      "jpg": "/tmp/booth-realesrgan-out/06-silver-frame-smile-to-start-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/06-silver-frame-smile-to-start-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/06-silver-frame-smile-to-start-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/06-silver-frame-smile-to-start-preview.jpg",
+      "print_at_300dpi_inches": [
+        12.0,
+        11.32
+      ],
+      "recipe": {
+        "name": "06-silver-frame-smile-to-start",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.07,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Cool cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "crushed_shadows",
+        "cool_color_cast"
+      ]
+    },
+    {
+      "name": "07-gold-frame-geometric-backdrop",
+      "width": 2391,
+      "height": 3600,
+      "megapixels": 8.61,
+      "jpg": "/tmp/booth-realesrgan-out/07-gold-frame-geometric-backdrop-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/07-gold-frame-geometric-backdrop-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/07-gold-frame-geometric-backdrop-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/07-gold-frame-geometric-backdrop-preview.jpg",
+      "print_at_300dpi_inches": [
+        7.97,
+        12.0
+      ],
+      "recipe": {
+        "name": "07-gold-frame-geometric-backdrop",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.5,
+        "contrast": 1.06,
+        "color": 1.06,
+        "brightness": 1.02,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "08-sydney-masquerade-women",
+      "width": 2700,
+      "height": 3600,
+      "megapixels": 9.72,
+      "jpg": "/tmp/booth-realesrgan-out/08-sydney-masquerade-women-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/08-sydney-masquerade-women-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/08-sydney-masquerade-women-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/08-sydney-masquerade-women-preview.jpg",
+      "print_at_300dpi_inches": [
+        9.0,
+        12.0
+      ],
+      "recipe": {
+        "name": "08-sydney-masquerade-women",
+        "upscale": 2,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x2 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "visible_noise_or_compression",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "09-sydney-masquerade-women-2",
+      "width": 2700,
+      "height": 3600,
+      "megapixels": 9.72,
+      "jpg": "/tmp/booth-realesrgan-out/09-sydney-masquerade-women-2-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/09-sydney-masquerade-women-2-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/09-sydney-masquerade-women-2-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/09-sydney-masquerade-women-2-preview.jpg",
+      "print_at_300dpi_inches": [
+        9.0,
+        12.0
+      ],
+      "recipe": {
+        "name": "09-sydney-masquerade-women-2",
+        "upscale": 2,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x2 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "visible_noise_or_compression",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "10-sydney-photo-strips-cherish",
+      "width": 3600,
+      "height": 3471,
+      "megapixels": 12.5,
+      "jpg": "/tmp/booth-realesrgan-out/10-sydney-photo-strips-cherish-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/10-sydney-photo-strips-cherish-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/10-sydney-photo-strips-cherish-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/10-sydney-photo-strips-cherish-preview.jpg",
+      "print_at_300dpi_inches": [
+        12.0,
+        11.57
+      ],
+      "recipe": {
+        "name": "10-sydney-photo-strips-cherish",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.25,
+        "contrast": 1.04,
+        "color": 1.06,
+        "brightness": 0.97,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Bright/blown \u2192 pull highlights, gentler CLAHE",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "overexposed",
+        "blown_highlights",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "11-sydney-bunny-ears-couple",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "/tmp/booth-realesrgan-out/11-sydney-bunny-ears-couple-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/11-sydney-bunny-ears-couple-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/11-sydney-bunny-ears-couple-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/11-sydney-bunny-ears-couple-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ],
+      "recipe": {
+        "name": "11-sydney-bunny-ears-couple",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.5,
+        "contrast": 1.06,
+        "color": 1.06,
+        "brightness": 1.02,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "12-sydney-bunny-ears-kiss",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "/tmp/booth-realesrgan-out/12-sydney-bunny-ears-kiss-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/12-sydney-bunny-ears-kiss-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/12-sydney-bunny-ears-kiss-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/12-sydney-bunny-ears-kiss-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ],
+      "recipe": {
+        "name": "12-sydney-bunny-ears-kiss",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "13-sydney-bunny-ears-pose",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "/tmp/booth-realesrgan-out/13-sydney-bunny-ears-pose-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/13-sydney-bunny-ears-pose-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/13-sydney-bunny-ears-pose-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/13-sydney-bunny-ears-pose-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ],
+      "recipe": {
+        "name": "13-sydney-bunny-ears-pose",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "visible_noise_or_compression",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    },
+    {
+      "name": "14-sydney-bunny-ears-pose-2",
+      "width": 3072,
+      "height": 4096,
+      "megapixels": 12.58,
+      "jpg": "/tmp/booth-realesrgan-out/14-sydney-bunny-ears-pose-2-print.jpg",
+      "png": "/tmp/booth-realesrgan-out/14-sydney-bunny-ears-pose-2-print.png",
+      "artifact": "/opt/cursor/artifacts/mirror-booth-print-ready/14-sydney-bunny-ears-pose-2-print.jpg",
+      "preview": "/opt/cursor/artifacts/mirror-booth-previews/14-sydney-bunny-ears-pose-2-preview.jpg",
+      "print_at_300dpi_inches": [
+        10.24,
+        13.65
+      ],
+      "recipe": {
+        "name": "14-sydney-bunny-ears-pose-2",
+        "upscale": 4,
+        "upscale_mode": "realesrgan",
+        "denoise_h": 0,
+        "wb_strength": 0.35,
+        "clahe_clip": 1.9,
+        "contrast": 1.1,
+        "color": 1.06,
+        "brightness": 1.07,
+        "sharp_radius_1": 1.5,
+        "sharp_percent_1": 165,
+        "sharp_radius_2": 0.65,
+        "sharp_percent_2": 105,
+        "sharp_radius_3": 0.3,
+        "sharp_percent_3": 70,
+        "sharp_radius_4": 0.15,
+        "sharp_percent_4": 45,
+        "cv_sharpen_amount": 0.5,
+        "lab_sharpen_amount": 0.4,
+        "rationale": [
+          "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+          "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+          "Zero denoise \u2014 preserve AI-recovered edge detail",
+          "Post-AI polish sharpen \u2014 crisp without grain amplification",
+          "Dark image \u2192 lift shadows + stronger local contrast",
+          "Warm cast \u2192 stronger white-balance correction",
+          "Export JPEG+PNG @ 300 DPI for print"
+        ]
+      },
+      "issues": [
+        "low_resolution",
+        "crushed_shadows",
+        "warm_color_cast"
+      ]
+    }
+  ]
+}

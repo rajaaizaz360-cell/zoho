@@ -1,0 +1,48 @@
+{
+  "stats": {
+    "path": "photo-booth-marketing/deliverables/originals/03-wedding-sophia-brenden.jpeg",
+    "width": 480,
+    "height": 639,
+    "megapixels": 0.31,
+    "blur_score": 2632.8,
+    "noise_score": 10.94,
+    "mean_luma": 76.1,
+    "highlight_pct": 3.27,
+    "shadow_pct": 2.33,
+    "color_cast": "warm",
+    "issues": [
+      "low_resolution",
+      "visible_noise_or_compression",
+      "warm_color_cast"
+    ]
+  },
+  "recipe": {
+    "name": "03-wedding-sophia-brenden",
+    "upscale": 4,
+    "upscale_mode": "realesrgan",
+    "denoise_h": 0,
+    "wb_strength": 0.35,
+    "clahe_clip": 1.5,
+    "contrast": 1.06,
+    "color": 1.06,
+    "brightness": 1.02,
+    "sharp_radius_1": 1.5,
+    "sharp_percent_1": 165,
+    "sharp_radius_2": 0.65,
+    "sharp_percent_2": 105,
+    "sharp_radius_3": 0.3,
+    "sharp_percent_3": 70,
+    "sharp_radius_4": 0.15,
+    "sharp_percent_4": 45,
+    "cv_sharpen_amount": 0.5,
+    "lab_sharpen_amount": 0.4,
+    "rationale": [
+      "ORIGINALITY FIRST: keep all objects/people/branding exactly as shot",
+      "Real-ESRGAN x4 upscale \u2014 recovers lost detail from soft/blurry sources",
+      "Zero denoise \u2014 preserve AI-recovered edge detail",
+      "Post-AI polish sharpen \u2014 crisp without grain amplification",
+      "Warm cast \u2192 stronger white-balance correction",
+      "Export JPEG+PNG @ 300 DPI for print"
+    ]
+  }
+}
